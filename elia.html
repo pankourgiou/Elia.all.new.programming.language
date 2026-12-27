@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ελιά</title>
+<style>
+body{margin:auto;max-width:980px;min-height:100vh;padding:28px 20px;background:#f8f6ee;color:#2f3626;font:17px/1.6 Georgia,serif}
+h1{margin:0;font-size:4rem;font-weight:400;color:#59702f;border-bottom:6px solid #d9a93a;display:inline-block;line-height:1.2}
+.note{font-style:italic;color:#8a5a2b;margin-top:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button,select,label,input{font:inherit;background:#fff;color:inherit;border:1px solid #cfd6b4;border-radius:24px;padding:6px 18px;cursor:pointer}
+#run{background:#59702f;border-color:#59702f;color:#fff}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+textarea,#out{box-sizing:border-box;width:100%;height:400px;margin:0;padding:18px;overflow:auto;border-radius:16px;white-space:pre-wrap;color:inherit}
+textarea{background:#fff;border:1px solid #cfd6b4;font:15px/1.7 ui-monospace,monospace}
+#out{background:#eef1e0;border:1px solid #eef1e0;font-size:18px}
+.err{color:#9a3d5a}
+code{color:#8a5a2b}
+</style>
+</head>
+<body>
+<h1>Ελιά</h1>
+<div class="note">what's a saga? it's songs for the deaf</div>
+<div class="bar">
+<button id="run">Άνθισε</button>
+<button id="stop">Σιωπή</button>
+<select id="pick" aria-label="Παραδείγματα"></select>
+<label>Άνοιξε .ελιά<input id="file" type="file" hidden></label>
+<button id="save">Φύλαξε .ελιά</button>
+</div>
+<div class="cols">
+<textarea id="code" spellcheck="false" aria-label="Κώδικας"></textarea>
+<div id="out" aria-live="polite"></div>
+</div>
+<p><code>σπόρος χ = 5</code> φυτεύεις. <code>χ ανθίζει 2</code>, <code>χ μαραίνεται 1</code> αλλάζεις. <code>πες "χ = {χ}"</code> μιλάς. <code>ρώτα "Ποιος;" στο όνομα</code> ακούς.<br>
+<code>αν χ &gt; 3</code> … <code>αλλιώς</code> … <code>σιωπή</code>. <code>όσο χ &gt; 0</code> ή <code>επανάλαβε 3 φορές</code> … <code>σιωπή</code>.<br>
+<code>τραγούδι διπλό με α</code> … <code>δώσε α * 2</code> … <code>σιωπή</code>, και μετά <code>τραγούδα διπλό με 4</code>.<br>
+<code>ζάρι 6</code>, <code>είναι</code>, <code>δεν είναι</code>, <code>και</code>, <code>ή</code>, <code>όχι</code>. <code>#</code> σχόλιο.<br>
+Λίστες: <code>σπόρος κ = λίστα 3, 1, 2</code>, <code>βάλε 5 στο κ</code>, <code>στοιχείο 1 από κ</code>, <code>για κάθε χ στο κ</code> … <code>σιωπή</code>.<br>
+Εργαλεία: <code>μήκος</code>, <code>άθροισμα</code>, <code>μέγιστο</code>, <code>ελάχιστο</code>, <code>ταξινόμησε</code>, <code>ανάποδα</code>, <code>τυχαίο</code>, <code>ρίζα</code>, <code>στρογγυλό</code>, <code>μεγάλα</code>, <code>μικρά</code>.<br>
+<code>σιωπή</code> = «τέλος»: κλείνει το <code>αν</code>, το <code>όσο</code>, το <code>επανάλαβε</code>, το <code>για κάθε</code> και το <code>τραγούδι</code>.<br>
+<code>περίμενε 1</code> (δευτερόλεπτα), <code>καθάρισε</code>.</p>
+<script>
+const examples={
+"Μέτρημα":`σπόρος ν = 1
+όσο ν <= 5
+  πες "Κύμα {ν}"
+  ν ανθίζει 1
+σιωπή`,
+"Πρόσθεση":`σπόρος σύκα = 3
+σπόρος ρόδια = 4
+πες "Στο καλάθι:"
+πες σύκα + ρόδια`,
+"Αφαίρεση":`σπόρος ψωμιά = 8
+ψωμιά μαραίνεται 3
+πες "Έμειναν {ψωμιά} ψωμιά."`,
+"Πολλαπλασιασμός":`για κάθε ν στο λίστα 1, 2, 3, 4, 5
+  πες ν * 3
+σιωπή`,
+"Μοίρασμα":`σπόρος ελιές = 17
+πες "Περισσεύουν:"
+πες ελιές % 5`,
+"Άθροισμα":`σπόρος σοδειά = λίστα 2, 7, 4, 1
+πες άθροισμα σοδειά`,
+"Μικρό και μεγάλο":`σπόρος κ = λίστα 6, 2, 9
+πες ελάχιστο κ
+πες μέγιστο κ`,
+"Ταξινόμηση":`πες ταξινόμησε λίστα 5, 3, 8, 1`,
+"Ρίζα":`πες ρίζα 16`,
+"Στρογγύλεμα":`πες στρογγυλό (7 / 2)`,
+"Ανάποδα":`πες ανάποδα "αλάτι"`,
+"Ζάρι":`σπόρος τύχη = ζάρι 6
+αν τύχη > 3
+  πες "{τύχη}: η θάλασσα γελά."
+αλλιώς
+  πες "{τύχη}: η θάλασσα σκέφτεται."
+σιωπή`,
+"Τρεις ευχές":`σπόρος ευχές = λίστα
+επανάλαβε 3 φορές
+  ρώτα "Μια ευχή;" στο ευχή
+  βάλε ευχή στο ευχές
+σιωπή
+πες ευχές`,
+"Αντίστροφα":`σπόρος ν = 3
+όσο ν > 0
+  πες ν
+  περίμενε 1
+  ν μαραίνεται 1
+σιωπή
+πες "Άνθισε!"`,
+"Τετράγωνα":`τραγούδι τετράγωνο με α
+  δώσε α * α
+σιωπή
+επανάλαβε 1 φορές
+  πες τραγούδα τετράγωνο με 7
+σιωπή`,
+"Ο κήπος":`σπόρος κήπος = λίστα "σύκο", "ρόδι"
+βάλε "ελιά" στο κήπος
+για κάθε καρπό στο ταξινόμησε κήπος
+  πες "Στον κήπο: {καρπό}"
+σιωπή
+πες "Καρποί: {κήπος}. Πλήθος:"
+πες μήκος κήπος
+πες "Σήμερα διαλέγει ο άνεμος:"
+πες μεγάλα τυχαίο κήπος`,
+"Φως":`σπόρος ήλιος = 1
+όσο ήλιος < 5
+  πες "Το πέλαγος άναψε. Γαλάζιο, φορά {ήλιος}."
+  ήλιος ανθίζει 1
+σιωπή
+πες "Η ελιά δεν χειροκροτεί. Απλώς ασημίζει."`,
+"Το ταξίδι":`σπόρος λιμάνι = 0
+επανάλαβε 3 φορές
+  λιμάνι ανθίζει 1
+  αν ζάρι 6 > 3
+    πες "Λιμάνι {λιμάνι}: ούριος άνεμος και σύκα."
+  αλλιώς
+    πες "Λιμάνι {λιμάνι}: οι πέτρες θυμούνται, το πλοίο αργεί."
+  σιωπή
+σιωπή`,
+"Η απουσία":`ρώτα "Τι σου λείπει;" στο κάτι
+πες "Πέρασε η λέξη «{κάτι}». Δεν άφησε μήνυμα."
+πες "Η Υπομονή της κρατά ακόμη ζεστό τον καφέ."`,
+"Το τραγούδι":`τραγούδι διπλό με α
+  δώσε α * 2
+σιωπή
+σπόρος καρποί = τραγούδα διπλό με 21
+πες "{καρποί} ελιές. Το λάδι θα κρίνει."`};
+const $=id=>document.getElementById(id);
+let run=0;
+const plain=s=>s.normalize('NFD').replace(/\p{M}/gu,'').normalize('NFC');
+const norm=line=>line.split(/("[^"]*")/).map((p,i)=>i%2?p:plain(p.split('#')[0])).join('').trim();
+function print(t,c){const d=document.createElement('div');d.textContent=t.replace(/,(?=\S)/g,', ');d.className=c||'';$('out').append(d);$('out').scrollTop=1e9}
+function clear(){run++;$('out').textContent=''}
+function parse(src){
+  const root=[],stack=[{body:root}],songs=Object.create(null);
+  src.split('\n').forEach((raw,i)=>{
+    const s=norm(raw);if(!s)return;
+    const top=stack[stack.length-1],node={s,n:i+1,body:[]};let m;
+    if(s==='σιωπη'){if(stack.length<2)throw `Γραμμή ${i+1}: σιωπή χωρίς να έχει μιλήσει κανείς.`;stack.pop();return}
+    if(s==='αλλιως'){if(!top.s?.startsWith('αν '))throw `Γραμμή ${i+1}: «αλλιώς» χωρίς «αν». Αλλιώς από τι;`;top.body=top.other=[];return}
+    if(m=s.match(/^τραγουδι ([\p{L}\p{N}_]+)(?: με (.+))?$/u)){node.args=m[2]?m[2].split(',').map(a=>a.trim()):[];songs[m[1]]=node;stack.push(node);return}
+    top.body.push(node);
+    if(/^(αν|οσο|επαναλαβε|για) /.test(s)){node.then=node.body;stack.push(node)}
+  });
+  if(stack.length>1)throw `Γραμμή ${stack[stack.length-1].n}: η ελιά περιμένει ακόμη τη σιωπή της.`;
+  return {root,songs};
+}
+async function bloom(){
+  clear();const id=run;let steps=0,depth=0,songs;
+  const globals=Object.create(null);
+  const home=(v,k)=>{for(;v;v=Object.getPrototypeOf(v))if(Object.hasOwn(v,k))return v};
+  const get=(v,k)=>{if(home(v,k))return v[k];throw `Το «${k}» δεν φυτεύτηκε ποτέ.`};
+  async function tick(){
+    if(id!==run)throw 'stop';
+    if(++steps>20000)throw 'Ακόμη κι ο Σίσυφος κάνει διάλειμμα. Σταμάτησα στα 20.000 βήματα.';
+    if(steps%200===0)await new Promise(r=>setTimeout(r));
+  }
+  async function value(text,vars){
+    const t=text.match(/"[^"]*"|\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<=|>=|\S/gu)||[];
+    let p=0;
+    const levels=[['η'],['και'],['ειναι','δεν','<','>','<=','>='],['+','-'],['*','/','%']];
+    const ops={'η':(a,b)=>a||b,'και':(a,b)=>a&&b,'ειναι':(a,b)=>a===b,'δεν':(a,b)=>a!==b,'<':(a,b)=>a<b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'>=':(a,b)=>a>=b,'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'/':(a,b)=>a/b,'%':(a,b)=>a%b};
+    async function bin(l){
+      if(l===levels.length)return unit();
+      let a=await bin(l+1);
+      while(levels[l].includes(t[p])){
+        const op=t[p++];
+        if(op==='δεν'&&t[p++]!=='ειναι')throw 'Μετά το «δεν» θέλω «είναι».';
+        a=ops[op](a,await bin(l+1));
+      }
+      return a;
+    }
+    async function unit(){
+      const x=t[p++];
+      if(x===undefined)throw 'Η πρόταση έμεινε μισή.';
+      if(x==='('){const v=await bin(0);if(t[p++]!==')')throw 'Λείπει μια «)».';return v}
+      if(x==='-')return -await unit();
+      if(x==='οχι')return !await unit();
+      const one={'μηκος':v=>v.length,'ριζα':Math.sqrt,'στρογγυλο':Math.round,'μεγαλα':v=>String(v).toLocaleUpperCase('el'),'μικρα':v=>String(v).toLocaleLowerCase('el'),'αναποδα':v=>Array.isArray(v)?[...v].reverse():[...String(v)].reverse().join(''),'αθροισμα':v=>v.reduce((a,b)=>a+b,0),'μεγιστο':v=>Math.max(...v),'ελαχιστο':v=>Math.min(...v),'ταξινομησε':v=>[...v].sort((a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'el')),'τυχαιο':v=>v[Math.floor(Math.random()*v.length)]};
+      if(Object.hasOwn(one,x))return one[x](await unit());
+      if(x==='λιστα'){const a=[];if(p<t.length){a.push(await bin(0));while(t[p]===','){p++;a.push(await bin(0))}}return a}
+      if(x==='στοιχειο'){const i=await unit();if(t[p++]!=='απο')throw 'Γράψε: στοιχείο 1 από λίστα.';const l=await unit();if(!(i>=1&&i<=l.length))throw `Δεν υπάρχει στοιχείο ${i}.`;return l[i-1]}
+      if(x==='ζαρι')return 1+Math.floor(Math.random()*await unit());
+      if(x==='τραγουδα'){
+        const name=t[p++],args=[];
+        if(t[p]==='με'){do{p++;args.push(await bin(0))}while(t[p]===',')}
+        return sing(name,args);
+      }
+      if(x[0]==='"')return x.slice(1,-1).replace(/\{([\p{L}\p{N}_]+)\}/gu,(m,k)=>get(vars,plain(k)));
+      if(/^\d/.test(x))return +x;
+      return get(vars,x);
+    }
+    const v=await bin(0);
+    if(p<t.length)throw `Δεν περίμενα το «${t[p]}».`;
+    return v;
+  }
+  async function sing(name,args){
+    const q=songs[name];
+    if(!q)throw `Κανείς δεν ξέρει το τραγούδι «${name}».`;
+    if(++depth>100)throw 'Η ηχώ χάθηκε μέσα στον εαυτό της.';
+    const local=Object.create(globals);q.args.forEach((a,i)=>local[a]=args[i]);
+    const r=await block(q.body,local);depth--;return r?r.v:0;
+  }
+  async function block(list,vars){
+    for(const node of list){
+      await tick();const s=node.s;let m,r;
+      try{
+        if(m=s.match(/^πες (.+)/)){print(String(await value(m[1],vars)))}
+        else if(m=s.match(/^σπορος ([\p{L}_][\p{L}\p{N}_]*) *= *(.+)/u))vars[m[1]]=await value(m[2],vars);
+        else if(m=s.match(/^([\p{L}\p{N}_]+) (ανθιζει|μαραινεται) (.+)/u)){
+          const h=home(vars,m[1]);if(!h)throw `Φύτεψε πρώτα το «${m[1]}» με σπόρο.`;
+          const v=await value(m[3],vars);h[m[1]]=m[2]==='ανθιζει'?h[m[1]]+v:h[m[1]]-v;
+        }
+        else if(m=s.match(/^ρωτα (.+) στο ([\p{L}\p{N}_]+)$/u)){const a=await ask(await value(m[1],vars));if(id!==run)throw 'stop';vars[m[2]]=a}
+        else if(m=s.match(/^αν (.+)/))r=await block(await value(m[1],vars)?node.then:node.other||[],vars);
+        else if(m=s.match(/^επαναλαβε (.+) φορες$/)){const n=await value(m[1],vars);for(let i=0;i<n&&!r;i++){await tick();r=await block(node.then,vars)}}
+        else if(m=s.match(/^οσο (.+)/)){while(!r&&await value(m[1],vars)){await tick();r=await block(node.then,vars)}}
+        else if(m=s.match(/^βαλε (.+) στο ([\p{L}\p{N}_]+)$/u)){const l=get(vars,m[2]);if(!Array.isArray(l))throw `Το «${m[2]}» δεν είναι λίστα.`;l.push(await value(m[1],vars))}
+        else if(m=s.match(/^για καθε ([\p{L}\p{N}_]+) στο (.+)/u)){for(const item of await value(m[2],vars)){await tick();vars[m[1]]=item;r=await block(node.then,vars);if(r)break}}
+        else if(m=s.match(/^περιμενε (.+)/)){const sec=await value(m[1],vars);await new Promise(d=>setTimeout(d,Math.min(sec,10)*1000))}
+        else if(s==='καθαρισε')$('out').textContent='';
+        else if(m=s.match(/^δωσε (.+)/))r={v:await value(m[1],vars)};
+        else if(s.startsWith('τραγουδα '))await value(s,vars);
+        else throw `Ούτε η Πυθία καταλαβαίνει το «${s}».`;
+      }catch(e){
+        if(e==='stop'||/^(Γραμμή|Ακόμη)/.test(e))throw e;
+        throw `Γραμμή ${node.n}: ${e.message||e}`;
+      }
+      if(r)return r;
+    }
+  }
+  try{const p=parse($('code').value);songs=p.songs;await block(p.root,globals)}
+  catch(e){if(e!=='stop')print(String(e),'err')}
+}
+function ask(q){
+  print(q);
+  return new Promise(done=>{
+    const i=document.createElement('input');i.setAttribute('aria-label',q);$('out').append(i);i.focus();
+    i.onkeydown=e=>{if(e.key==='Enter'){i.disabled=true;const v=i.value;done(v.trim()&&!isNaN(v)?+v:v)}};
+  });
+}
+for(const k in examples)$('pick').add(new Option(k));
+$('pick').onchange=()=>{clear();$('code').value=examples[$('pick').value]};
+$('pick').onchange();
+$('run').onclick=bloom;
+$('stop').onclick=()=>{run++;print('Σιωπή.','err')};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f){clear();$('code').value=await f.text()}e.target.value=''};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('code').value]));a.download='τραγούδι.ελιά';a.click()};
+</script>
+</body>
+</html>
